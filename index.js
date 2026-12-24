@@ -12,6 +12,9 @@ app.set("views", path.join(__dirname,"views"));
 // Tell Express to use EJS as the template engin
 app.set("view engine","ejs");
 
+// To link css file
+app.use(express.static(path.join(__dirname,"public")));
+
 //mongoose connection establish
 main()
  .then(() => {
@@ -23,21 +26,29 @@ async function main() {
   await mongoose.connect("mongodb://127.0.0.1:27017/whatsup");
 }
 
-// Create a new chat document using Chat model
-let chat1 = new Chat({
-    from: "Sanika",
-    to: "Divya",
-    msg: "Send me notes",
-    created_at: new Date()
+//1-Index Route
+app.get("/chats", async (req,res) => {
+    let chats = await Chat.find();
+    console.log(chats);
+    res.render("index.ejs", {chats});
 });
-// Save the chat document in MongoDB
-chat1.save()
- .then( (res) => {
-    console.log(res); // Display saved document if successful
- })
- .catch( (err) => {
-    console.log(err);  // Display error if saving fails
- });
+
+// Create a new chat document using Chat model
+// let chat1 = new Chat({
+//     from: "Sanika",
+//     to: "Divya",
+//     msg: "Send me notes",
+//     created_at: new Date()
+// });
+// // Save the chat document in MongoDB
+// chat1.save()
+//  .then( (res) => {
+//     console.log(res); // Display saved document if successful
+//  })
+//  .catch( (err) => {
+//     console.log(err);  // Display error if saving fails
+//  });
+
 
 //Root route creating
 app.get("/", (req,res) => {
