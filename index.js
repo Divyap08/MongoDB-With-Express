@@ -3,7 +3,10 @@ const app = express();
 const mongoose = require("mongoose");
 const path = require("path");
 
+// Tell Express where our EJS files (views folder) are stored
 app.set("views", path.join(__dirname,"views"));
+
+// Tell Express to use EJS as the template engin
 app.set("view engine","ejs");
 
 //mongoose connection establish
