@@ -15,6 +15,9 @@ app.set("view engine","ejs");
 // To link css file
 app.use(express.static(path.join(__dirname,"public")));
 
+//to parse data which we got from request body (form)
+app.use(express.urlencoded({ extended:true }));
+
 //mongoose connection establish
 main()
  .then(() => {
@@ -31,6 +34,32 @@ app.get("/chats", async (req,res) => {
     let chats = await Chat.find();
     console.log(chats);
     res.render("index.ejs", {chats});
+});
+
+//2.1-New Route
+app.get("/chats/new", (req,res) => {
+  res.render("new.ejs");
+});
+
+//2.2-
+app.post("/chats", (req,res) => {
+   let { from, to, msg } = req.body;
+
+   //object creation
+   let newChat = new Chat({
+    from: from,
+    to: to,
+    msg: msg,
+    created_at: new Date(),
+   });
+
+   //save whatever that we create
+   newChat.save()
+    .then( (res) => { console.log("Chat was created!")})
+    .catch( (err) => { console.log(err)});
+
+
+   res.redirect("/chats");
 });
 
 // Create a new chat document using Chat model
