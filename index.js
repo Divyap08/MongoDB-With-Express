@@ -1,10 +1,12 @@
 const express = require("express");
 const app = express();
+const mongoose = require("mongoose");
+const path = require("path");
 
-//Mongoose server setup
-const mongoose = require('mongoose');
+app.set("views", path.join(__dirname,"views"));
+app.set("view engine","ejs");
 
-//connection establish
+//mongoose connection establish
 main()
  .then(() => {
     console.log("connenction successful");
