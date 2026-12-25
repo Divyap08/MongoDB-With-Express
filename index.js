@@ -110,6 +110,14 @@ app.put("/chats/:id", async (req,res) => {
  } );
 
 
+//4-Destroy route
+app.delete("/chats/:id", async (req,res) => {
+    let { id } = req.params;
+    let chatDelete = await Chat.findByIdAndDelete(id);
+    console.log(chatDelete);
+    res.redirect("/chats");
+ } );
+
 //Root route creating
 app.get("/", (req,res) => {
     res.send("Root is working");
