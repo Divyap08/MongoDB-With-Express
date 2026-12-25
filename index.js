@@ -6,6 +6,9 @@ const path = require("path");
 // Import Chat model from the models folder to use it in this file
 const Chat = require("./models/chat.js");
 
+// Import method-override package to use PUT and DELETE methods in HTML forms
+const methodOverride = require("method-override");
+
 // Tell Express where our EJS files (views folder) are stored
 app.set("views", path.join(__dirname,"views"));
 
@@ -17,6 +20,9 @@ app.use(express.static(path.join(__dirname,"public")));
 
 //to parse data which we got from request body (form)
 app.use(express.urlencoded({ extended:true }));
+
+// Allow forms to send PUT and DELETE requests using the _method query parameter
+app.use(methodOverride("_method"));
 
 //mongoose connection establish
 main()
@@ -32,7 +38,7 @@ async function main() {
 //1-Index Route
 app.get("/chats", async (req,res) => {
     let chats = await Chat.find();
-    console.log(chats);
+    // console.log(chats);
     res.render("index.ejs", {chats});
 });
 
@@ -44,6 +50,7 @@ app.get("/chats/new", (req,res) => {
 //2.2-
 app.post("/chats", (req,res) => {
    let { from, to, msg } = req.body;
+
 
    //object creation
    let newChat = new Chat({
@@ -77,6 +84,30 @@ app.post("/chats", (req,res) => {
 //  .catch( (err) => {
 //     console.log(err);  // Display error if saving fails
 //  });
+
+
+
+//3-Edit Route
+app.get("/chats/:id/edit", async (req,res) => {
+    let { id } = req.params;
+    let chat = await Chat.findById(id);
+    res.render("edit.ejs", { chat });
+});
+
+//3.2-Update Route
+app.put("/chats/:id", async (req,res) => {
+    let { id } = req.params;
+    let { msg:newMsg } = req.body;
+    console.log(newMsg);
+    let newChat = await Chat.findByIdAndUpdate(
+        id,
+        {msg:newMsg},
+        {runValidators:true, returnDocument: 'after'}
+    );
+    
+    console.log(newChat);
+    res.redirect("/chats");
+ } );
 
 
 //Root route creating

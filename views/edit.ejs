@@ -1,0 +1,20 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Document</title>
+</head>
+<body>
+    <h4>Edit your chat : Chat id <%= chat._id %> </h4>
+    <p>This chat was send by <b><%= chat.from %></b> to <b><%= chat.to %></b></p>
+
+    <!-- put is write by installing method-override package -->
+    <form method="POST" action="/chats/<%= chat._id %>?_method=PUT">
+         <div>
+           <textarea name="msg" rows="5" cols="25"> <%= chat.msg %> </textarea>
+         </div>
+         <button>Edit</button>
+    </form>
+</body>
+</html>
