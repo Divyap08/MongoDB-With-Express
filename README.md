@@ -36,6 +36,7 @@ MongoWithExpress/
 │
 ├── views/
 │   ├── index.ejs
+│   ├── new.ejs
 │   └── edit.ejs
 │
 ├── init.js
