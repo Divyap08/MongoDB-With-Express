@@ -24,6 +24,10 @@ app.use(express.urlencoded({ extended:true }));
 // Allow forms to send PUT and DELETE requests using the _method query parameter
 app.use(methodOverride("_method"));
 
+//----FOR BACKEND 7 
+//Requiring ExpressError class
+const ExpressError = require("./ExpressError.js");
+
 //mongoose connection establish
 main()
  .then(() => {
@@ -31,9 +35,15 @@ main()
 })
  .catch(err => console.log(err));
 
+// async function main() {
+//   await mongoose.connect("mongodb://127.0.0.1:27017/whatsup");
+// }
+
+//----FOR BACKEND 7 - Handling Async Errors (we are creating another ) 
 async function main() {
-  await mongoose.connect("mongodb://127.0.0.1:27017/whatsup");
+  await mongoose.connect("mongodb://127.0.0.1:27017/fakewhatsapp");
 }
+
 
 //1-Index Route
 app.get("/chats", async (req,res) => {
@@ -44,13 +54,16 @@ app.get("/chats", async (req,res) => {
 
 //2.1-New Route
 app.get("/chats/new", (req,res) => {
+
+    //Error throw 
+    throw new ExpressError(404,"Page Not Found!");
+
   res.render("new.ejs");
 });
 
-//2.2-
+//2.2-Create Route
 app.post("/chats", (req,res) => {
    let { from, to, msg } = req.body;
-
 
    //object creation
    let newChat = new Chat({
@@ -64,7 +77,6 @@ app.post("/chats", (req,res) => {
    newChat.save()
     .then( (res) => { console.log("Chat was created!")})
     .catch( (err) => { console.log(err)});
-
 
    res.redirect("/chats");
 });
@@ -86,6 +98,16 @@ app.post("/chats", (req,res) => {
 //  });
 
 
+////----FOR BACKEND 7 - Handling Async Errors
+
+//Show Route
+app.get("/chats/:id", async (req,res) => {
+    let { id } = req.params;
+    let chat = await Chat.findById(id);
+    res.render("edit.ejs", { chat });
+});
+
+////----
 
 //3-Edit Route
 app.get("/chats/:id/edit", async (req,res) => {
@@ -122,6 +144,17 @@ app.delete("/chats/:id", async (req,res) => {
 app.get("/", (req,res) => {
     res.send("Root is working");
 });
+
+
+////----FOR BACKEND 7
+
+//Error Handlng middleware
+app.use((err, req, res, next) => {
+    let { status=500, message="Some Error occured!!!"} = err;
+    res.status(status).send(message);
+})
+////----
+
 
 //server setup
 app.listen(8080, () => {
