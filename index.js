@@ -46,23 +46,35 @@ async function main() {
 
 
 //1-Index Route
-app.get("/chats", async (req,res) => {
-    let chats = await Chat.find();
-    // console.log(chats);
-    res.render("index.ejs", {chats});
+app.get("/chats", async (req,res,next) => {
+
+    //Handling Async Errors using try-catch
+    try{
+        let chats = await Chat.find();
+        res.render("index.ejs", {chats});
+
+    }catch(err){
+        next(err);
+    }
+
 });
 
 //2.1-New Route
 app.get("/chats/new", (req,res) => {
 
     //Error throw 
-    throw new ExpressError(404,"Page Not Found!");
+    // throw new ExpressError(404,"Page Not Found!");
 
   res.render("new.ejs");
 });
 
 //2.2-Create Route
-app.post("/chats", (req,res) => {
+app.post("/chats", async(req, res, next) => {
+
+   //Handling Async Errors using try-catch
+
+   try{
+    
    let { from, to, msg } = req.body;
 
    //object creation
@@ -74,11 +86,15 @@ app.post("/chats", (req,res) => {
    });
 
    //save whatever that we create
-   newChat.save()
-    .then( (res) => { console.log("Chat was created!")})
-    .catch( (err) => { console.log(err)});
+   await newChat.save();
 
    res.redirect("/chats");
+    
+   }catch(err){
+        next(err);
+   }
+
+
 });
 
 // Create a new chat document using Chat model
@@ -101,43 +117,75 @@ app.post("/chats", (req,res) => {
 ////----FOR BACKEND 7 - Handling Async Errors
 
 //Show Route
-app.get("/chats/:id", async (req,res) => {
-    let { id } = req.params;
-    let chat = await Chat.findById(id);
-    res.render("edit.ejs", { chat });
+app.get("/chats/:id", async (req,res, next) => {
+
+    //Handling Async Errors using try-catch
+    try{
+       let { id } = req.params;
+       let chat = await Chat.findById(id);
+
+       //Handling Async Errors using Err Handler
+       if(!chat){
+          next(new ExpressError(404,"Chat not Found or Deleted!!!"));
+        }
+
+       res.render("edit.ejs", { chat });
+    } catch(err){
+        next(err);
+    }
+    
 });
 
 ////----
 
 //3-Edit Route
-app.get("/chats/:id/edit", async (req,res) => {
-    let { id } = req.params;
-    let chat = await Chat.findById(id);
-    res.render("edit.ejs", { chat });
+app.get("/chats/:id/edit", async (req,res,next) => {
+
+    //Handling Async Errors using try-catch
+    try{
+        let { id } = req.params;
+        let chat = await Chat.findById(id);
+        res.render("edit.ejs", { chat });
+    } catch(err){
+        next(err);
+    }
+    
 });
 
 //3.2-Update Route
 app.put("/chats/:id", async (req,res) => {
-    let { id } = req.params;
-    let { msg:newMsg } = req.body;
-    console.log(newMsg);
-    let newChat = await Chat.findByIdAndUpdate(
-        id,
-        {msg:newMsg},
-        {runValidators:true, returnDocument: 'after'}
-    );
+
+     //Handling Async Errors using try-catch
+    try{
+        let { id } = req.params;
+        let { msg:newMsg } = req.body;
+        console.log(newMsg);
+        let newChat = await Chat.findByIdAndUpdate(
+          id,
+          {msg:newMsg},
+          {runValidators:true, returnDocument: 'after'}
+          );
     
-    console.log(newChat);
-    res.redirect("/chats");
+        console.log(newChat);
+        res.redirect("/chats");
+    } catch(err){
+        next(err);
+    }
+
  } );
 
 
 //4-Destroy route
-app.delete("/chats/:id", async (req,res) => {
-    let { id } = req.params;
-    let chatDelete = await Chat.findByIdAndDelete(id);
-    console.log(chatDelete);
-    res.redirect("/chats");
+app.delete("/chats/:id", async (req,res,next) => {
+    try{
+        let { id } = req.params;
+        let chatDelete = await Chat.findByIdAndDelete(id);
+        console.log(chatDelete);
+        res.redirect("/chats");
+    } catch(err){
+        next(err);
+    }
+    
  } );
 
 //Root route creating

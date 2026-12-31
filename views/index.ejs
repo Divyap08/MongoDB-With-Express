@@ -40,6 +40,13 @@
             <form method="POST" action="/chats/<%= chat._id %>?_method=DELETE">
               <button>Delete</button>
             </form>
+
+            <br>
+            
+            <!-- ----FOR BACKEND 7 - Handling Async Errors  --- Show Route--- -->
+            <form method="GET" action="/chats/<%= chat._id %>">
+              <button>Show</button>
+            </form>
             
         </div>
         
