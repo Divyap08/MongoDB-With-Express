@@ -46,18 +46,12 @@ async function main() {
 
 
 //1-Index Route
-app.get("/chats", async (req,res,next) => {
+app.get("/chats", asyncWrap(async (req,res,next) => {
 
-    //Handling Async Errors using try-catch
-    try{
         let chats = await Chat.find();
         res.render("index.ejs", {chats});
 
-    }catch(err){
-        next(err);
-    }
-
-});
+})  );
 
 //2.1-New Route
 app.get("/chats/new", (req,res) => {
@@ -175,13 +169,35 @@ app.get("/", (req,res) => {
 });
 
 
+//\\ ---- Mongoose Error Handling middleware ---- //\\
+
+//function for validation err
+const handleValidationErr = (err) => {
+    console.log("This was a validation error. Please follow rules!");
+    console.dir(err.message);
+    return err;
+}
+
+
+app.use((err, req, res, next) => {
+    console.log(err.name);
+
+    //for validation err
+    if(err.name === "ValidationError"){
+        err = handleValidationErr(err);
+    }
+
+    next(err);
+});
+
+
 ////----FOR BACKEND 7
 
 //Error Handlng middleware
 app.use((err, req, res, next) => {
     let { status=500, message="Some Error occured!!!"} = err;
     res.status(status).send(message);
-})
+});
 ////----
 
 
