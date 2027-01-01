@@ -69,11 +69,7 @@ app.get("/chats/new", (req,res) => {
 });
 
 //2.2-Create Route
-app.post("/chats", async(req, res, next) => {
-
-   //Handling Async Errors using try-catch
-
-   try{
+app.post("/chats", asyncWrap(async (req, res, next) => {
     
    let { from, to, msg } = req.body;
 
@@ -89,13 +85,8 @@ app.post("/chats", async(req, res, next) => {
    await newChat.save();
 
    res.redirect("/chats");
-    
-   }catch(err){
-        next(err);
-   }
 
-
-});
+})  );
 
 // Create a new chat document using Chat model
 // let chat1 = new Chat({
@@ -114,49 +105,46 @@ app.post("/chats", async(req, res, next) => {
 //  });
 
 
+//\\---- wrapAsync function -----//\\
+
+function asyncWrap(fn) {
+   return function (req, res, next) {
+     fn(req, res, next).catch((err) => next(err));
+   };
+}
+
+
 ////----FOR BACKEND 7 - Handling Async Errors
 
 //Show Route
-app.get("/chats/:id", async (req,res, next) => {
+app.get("/chats/:id", asyncWrap(async (req,res, next) => {
 
-    //Handling Async Errors using try-catch
-    try{
        let { id } = req.params;
        let chat = await Chat.findById(id);
 
        //Handling Async Errors using Err Handler
        if(!chat){
-          next(new ExpressError(404,"Chat not Found or Deleted!!!"));
+          next(new ExpressError(505,"Chat not Found or Deleted!!!"));
         }
 
        res.render("edit.ejs", { chat });
-    } catch(err){
-        next(err);
-    }
     
-});
+}) );
 
 ////----
 
 //3-Edit Route
-app.get("/chats/:id/edit", async (req,res,next) => {
+app.get("/chats/:id/edit", asyncWrap(async (req,res,next) => {
 
-    //Handling Async Errors using try-catch
-    try{
         let { id } = req.params;
         let chat = await Chat.findById(id);
         res.render("edit.ejs", { chat });
-    } catch(err){
-        next(err);
-    }
     
-});
+})  );
 
 //3.2-Update Route
-app.put("/chats/:id", async (req,res) => {
+app.put("/chats/:id", asyncWrap(async (req,res) => {
 
-     //Handling Async Errors using try-catch
-    try{
         let { id } = req.params;
         let { msg:newMsg } = req.body;
         console.log(newMsg);
@@ -168,25 +156,18 @@ app.put("/chats/:id", async (req,res) => {
     
         console.log(newChat);
         res.redirect("/chats");
-    } catch(err){
-        next(err);
-    }
 
- } );
+ } )  );
 
 
 //4-Destroy route
-app.delete("/chats/:id", async (req,res,next) => {
-    try{
+app.delete("/chats/:id", asyncWrap(async (req,res,next) => {
         let { id } = req.params;
         let chatDelete = await Chat.findByIdAndDelete(id);
         console.log(chatDelete);
         res.redirect("/chats");
-    } catch(err){
-        next(err);
-    }
     
- } );
+ } )  );
 
 //Root route creating
 app.get("/", (req,res) => {
